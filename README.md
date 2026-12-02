@@ -6,7 +6,7 @@ phase doors, gather every shard, and reach the exit. No dependencies, no
 build step, no network calls: every rule lives in a pure deterministic core
 that the browser shell and the Node test suite share.
 
-**Live demo:** [https://aariv.me/phase-breaker/](https://aariv.me/phase-breaker/)
+**Live demo:** [https://aariv.xyz/phase-breaker/](https://aariv.xyz/phase-breaker/)
 
 ## How it plays
 
@@ -119,7 +119,7 @@ python3 -m http.server 8000
 Run the test suite (Node's built-in runner, no packages to install):
 
 ```sh
-node --test test/
+node --test
 ```
 
 Verified: 420 tests, 420 passing, 0 failures. The suite covers
