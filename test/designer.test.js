@@ -89,6 +89,22 @@ test('solve routes through both worlds when needed', () => {
   assert.equal(shifts, 2);
 });
 
+test('solve keeps large shift budgets distinct and returns a winning route', () => {
+  const rows = ['###########', '#S.A.B...G#', '###########'];
+  const l = rowsLvl(rows, 99);
+  const r = D.solve(l, { wantPath: true });
+  assert.equal(r.solvable, true);
+  let s = Core.initialState(l);
+  for (const a of r.actions) { s = Core.applyAction(l, s, a); }
+  assert.equal(s.status, 'won');
+});
+
+test('solve explores every charge value above sixteen exactly once', () => {
+  const r = D.solve(rowsLvl(['#S#'], 17));
+  assert.equal(r.solvable, false);
+  assert.equal(r.states, 18);
+});
+
 test('solve respects gate ordering over shards', () => {
   const rows = ['#########', '#S.*.T.G#', '#########'];
   const r = D.solve(rowsLvl(rows, 0), { wantPath: true });
@@ -289,6 +305,14 @@ test('parseDesign rejects oversized dimensions', () => {
 test('parseDesign rejects payload length mismatch', () => {
   const tiles = Replay.b64encode(new Uint8Array(4));
   const body = 'd1.5x3.0.' + tiles;
+  assert.equal(D.parseDesign(body + '.' + Core.hashHex(body)), null);
+});
+
+test('parseDesign rejects unknown tile bytes instead of widening them to walls', () => {
+  const bytes = new Uint8Array(5);
+  bytes[2] = 10;
+  const tiles = Replay.b64encode(bytes);
+  const body = 'd1.5x1.0.' + tiles;
   assert.equal(D.parseDesign(body + '.' + Core.hashHex(body)), null);
 });
 

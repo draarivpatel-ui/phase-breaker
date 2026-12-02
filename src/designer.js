@@ -144,9 +144,10 @@ function startState(model, level) {
 }
 
 function packKey(st) {
-  // Fits safely inside 2^53 for the bounded boards: pos<384 (9b), phase (1b),
-  // charges<=16 (5b), shardMask (8b), bitMask (8b) -> <=31 bits.
-  return (((((st.pos * 2 + st.phase) * 17 + st.charges) * 256 + st.shardMask) * 256) + st.bitMask);
+  // Charge counts can exceed 16 through a large initial budget or collected
+  // bits. A tuple key keeps every resource count distinct instead of letting
+  // large charges carry into the position and phase bits of a packed integer.
+  return [st.pos, st.phase, st.charges, st.shardMask, st.bitMask].join('|');
 }
 
 /*
@@ -348,6 +349,9 @@ function parseDesign(str) {
   if (w < 1 || h < 1 || w > MAX_W || h > MAX_H || shifts < 0 || shifts > 99) { return null; }
   var tiles = Replay.b64decode(m[4]);
   if (tiles === null || tiles.length !== w * h) { return null; }
+  for (var ti = 0; ti < tiles.length; ti++) {
+    if (tiles[ti] > T.BIT) { return null; }
+  }
   var rows = rowsFromGrid(tiles, w, h);
   return { rows: rows, shifts: shifts, width: w, height: h };
 }

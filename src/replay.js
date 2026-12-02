@@ -166,9 +166,10 @@ function encodeRun(opts) {
 var RUN_RE = /^r1\.([0-9a-z]+)\.([0-9a-z]+)\.([0-9A-Za-z_-]*)\.([0-9A-Fa-f]{8})$/;
 
 function decodeRun(str) {
-  var m = RUN_RE.exec(String(str || '').trim());
+  var s = String(str || '').trim();
+  var m = RUN_RE.exec(s);
   if (!m) { return null; }
-  var body = str.trim().slice(0, str.trim().lastIndexOf('.'));
+  var body = s.slice(0, s.lastIndexOf('.'));
   if (Core.hashHex(body).toUpperCase() !== m[4].toUpperCase()) { return null; }
   var levelIndex = parseInt(m[1], 36);
   var count = parseInt(m[2], 36);

@@ -67,6 +67,7 @@ function buildAudit(opts) {
     return Replay.canon(a) || String(a);
   });
   var final = Replay.snap(opts.final);
+  var shippedIndex = Number.isInteger(opts.levelIndex) && opts.levelIndex >= 0;
   var audit = {
     audit: 'phase-breaker-run',
     version: AUDIT_VERSION,
@@ -77,15 +78,15 @@ function buildAudit(opts) {
       width: level ? level.width : 0,
       height: level ? level.height : 0,
       fingerprint: String(level && level.fingerprint != null ? level.fingerprint : ''),
-      shareCode: level && Number.isInteger(opts.levelIndex) && opts.levelIndex >= 0 ? Core.encodeSeedCode(level.seed, opts.levelIndex) : null
+      shareCode: level && shippedIndex ? Core.encodeSeedCode(level.seed, opts.levelIndex) : null
     },
     run: {
       actions: actions,
       actionCount: actions.length,
-      code: Replay.encodeRun({
-        levelIndex: Number.isInteger(opts.levelIndex) ? opts.levelIndex : 0,
+      code: shippedIndex ? Replay.encodeRun({
+        levelIndex: opts.levelIndex,
         actions: actions
-      }),
+      }) : null,
       replayHash: level ? Core.replayHash(level, actions) : null,
       stateDigest: Replay.stateDigest(final),
       final: final

@@ -92,6 +92,30 @@ test('wall bump keeps position and costs a turn', () => {
   assert.equal(document.getElementById('stat-steps').textContent, '1');
 });
 
+test('wall bump announces the blocked move', () => {
+  const { document } = fresh();
+  key(document.getElementById('board'), 'ArrowUp');
+  assert.match(document.getElementById('live').textContent, /Blocked/);
+});
+
+test('collecting a shard announces the pickup', () => {
+  const { document } = fresh();
+  document.getElementById('design-rows').value = '#####\n#S*G#\n#####';
+  fire(document.getElementById('design-rows'), 'input');
+  document.getElementById('btn-design-validate').click();
+  document.getElementById('btn-design-play').click();
+  key(document.getElementById('board'), 'ArrowRight');
+  assert.match(document.getElementById('live').textContent, /Shard secured/);
+});
+
+test('a horizontal touch swipe walks one step', () => {
+  const { document } = fresh();
+  const board = document.getElementById('board');
+  board.dispatchEvent({ type: 'touchstart', target: board, touches: [{ clientX: 100, clientY: 100 }] });
+  board.dispatchEvent({ type: 'touchend', target: board, changedTouches: [{ clientX: 150, clientY: 104 }] });
+  assert.deepEqual(playerPos(document), { x: 2, y: 1, i: 15 });
+});
+
 test('r key restarts the run', () => {
   const { document } = fresh();
   const board = document.getElementById('board');

@@ -212,5 +212,6 @@ test('custom board audits do not invent a shipped-level share code', () => {
   });
   assert.equal(a.level.index, -1);
   assert.equal(a.level.shareCode, null);
+  assert.equal(a.run.code, null);
   assert.equal(Audit.verifyAudit(a), true);
 });

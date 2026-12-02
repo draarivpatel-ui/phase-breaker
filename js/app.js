@@ -343,14 +343,14 @@
     recorder.note(kind);
     tracker.note(kind, before, state);
     if (state.x === before.x && state.y === before.y && state.phase === before.phase &&
-        state.shifts === before.shifts && state.shardsLeft === before.shards &&
+        state.shifts === before.shifts && state.shardsLeft === before.shardsLeft &&
         state.status === 'playing') {
       const dir = Core.DIRS.find((d) => d.name === kind);
       if (dir) announce('Blocked. The ' + phaseName().toLowerCase() + ' world holds that wall.');
       else if (kind === 'shift') announce('No shift charges left. A bit tile restores one.');
     } else if (kind === 'shift') {
       announce('Shifted to ' + phaseName() + '. Doors redraw themselves.');
-    } else if (state.shardsLeft < before.shards) {
+    } else if (state.shardsLeft < before.shardsLeft) {
       announce('Shard ' + (state.shardsLeft === 0 ? 'secured, the gate is open.' : 'secured.'));
     } else if (state.shifts > before.shifts) {
       announce('Bit picked up. One extra shift charge.');
@@ -879,11 +879,12 @@
   });
   dom.board.addEventListener('touchend', (event) => {
     if (!touchStart) { return; }
+    const start = touchStart;
     const t = event.changedTouches && event.changedTouches[0];
     touchStart = null;
     if (!t) { return; }
-    const dx = t.clientX - touchStart.x;
-    const dy = t.clientY - touchStart.y;
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
     if (Math.abs(dx) < 24 && Math.abs(dy) < 24) { return; }
     if (Math.abs(dx) > Math.abs(dy)) { act(dx > 0 ? 'right' : 'left'); }
     else { act(dy > 0 ? 'down' : 'up'); }

@@ -4,6 +4,6 @@
   "private": true,
   "description": "Phase Breaker, a two-world grid puzzle. Pure deterministic core plus a browser shell.",
   "scripts": {
-    "test": "node --test"
+    "test": "node --test test/audit.test.js test/core-edge.test.js test/core.test.js test/designer.test.js test/dom.test.js test/levels.test.js test/replay.test.js test/rng.test.js test/selftest.test.js test/sha256.test.js test/static-quality.test.js test/telemetry.test.js test/static-integrity.test.cjs"
   }
 }
